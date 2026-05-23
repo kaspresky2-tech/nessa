@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم | MedQuiz Pro For BSNU</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <script src="assets/js/theme.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container nav-content">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="ecg-pulse">
+                        <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                    </svg>
+                </div>
+                <span class="logo-text">MedQuiz <span>Pro</span> <span class="logo-badge-uni">For BSNU</span></span>
+            </a>
+            <div class="nav-actions">
+                <button id="theme-toggle" class="btn-theme-toggle" aria-label="Toggle Theme">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <a href="index.html" class="btn btn-outline"><i class="fa-solid fa-arrow-right"></i> العودة للرئيسية</a>
+            </div>
+    </nav>
+
+    <div id="admin-content" class="container admin-page hidden">
+        <div class="admin-card">
+            <h2><i class="fa-solid fa-cloud-arrow-up" style="color:var(--primary);margin-left:10px;"></i> رفع اختبار طبي جديد</h2>
+            <p class="admin-subtitle">ارفع ملف Excel يحتوي على أسئلة MCQ وسيظهر فوراً للطلاب على المنصة</p>
+
+            <div class="info-box">
+                <p><strong><i class="fa-solid fa-circle-info" style="color:var(--primary);"></i> تنسيق ملف الإكسيل المطلوب:</strong></p>
+                <table>
+                    <tr>
+                        <th>السؤال</th><th>الخيار أ</th><th>الخيار ب</th>
+                        <th>الخيار ج</th><th>الخيار د</th><th>الإجابة الصحيحة</th>
+                    </tr>
+                    <tr>
+                        <td>ما هو العظم الأطول؟</td><td>الكعبرة</td><td>الفخذ</td>
+                        <td>الظنبوب</td><td>العضد</td><td>B</td>
+                    </tr>
+                </table>
+                <p style="margin-top:10px;color:var(--text-2);font-size:0.8rem;">
+                    <i class="fa-solid fa-triangle-exclamation" style="color:var(--warning);"></i>
+                    حرف الإجابة الصحيحة بالإنجليزية فقط: A أو B أو C أو D
+                </p>
+            </div>
+
+            <form id="upload-form">
+                <div class="form-group">
+                    <label class="form-label">عنوان الاختبار</label>
+                    <input type="text" id="quiz-title" class="form-control" placeholder="مثال: علم التشريح السريري — الفصل الأول" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">وصف الاختبار <span style="color:var(--text-3);font-weight:400;">(اختياري)</span></label>
+                    <textarea id="quiz-desc" class="form-control" rows="3" placeholder="أضف وصفاً مختصراً للاختبار الطبي..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">ملف الأسئلة</label>
+                    <div class="file-zone" id="file-zone">
+                        <input type="file" id="excel-file" accept=".xlsx,.xls" required>
+                        <div class="file-zone-icon"><i class="fa-solid fa-file-excel"></i></div>
+                        <h4 id="file-name-display">اسحب الملف هنا أو اضغط للاختيار</h4>
+                        <p>يدعم صيغ .xlsx و .xls</p>
+                    </div>
+                </div>
+
+                <button type="submit" id="submit-btn" class="btn btn-primary btn-block btn-lg" style="margin-top:8px;">
+                    <i class="fa-solid fa-rocket"></i> رفع الاختبار ونشره
+                </button>
+            </form>
+
+            <div id="firebase-warning" class="hidden" style="margin-top:20px;background:rgba(244,63,94,0.08);border:1px solid rgba(244,63,94,0.3);border-radius:var(--radius-sm);padding:14px;color:var(--error);text-align:center;">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <strong>Firebase غير متصل.</strong> أضف إعداداتك في <code>firebase-config.js</code> لتتمكن من الرفع.
+            </div>
+        </div>
+
+        <!-- Notification Card -->
+        <div class="admin-card" style="margin-top: 30px;">
+            <h2><i class="fa-solid fa-bell" style="color:var(--warning);margin-left:10px;"></i> إرسال إشعار فوري للطلاب</h2>
+            <p class="admin-subtitle">أرسل إشعاراً مباشراً يظهر لجميع الطلاب المتواجدين على المنصة حالياً مصحوباً بصوت تنبيه</p>
+            
+            <form id="notification-form">
+                <div class="form-group">
+                    <label class="form-label">عنوان الإشعار</label>
+                    <input type="text" id="notif-title" class="form-control" placeholder="مثال: هام! تم رفع اختبار التشريح الجديد" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">نص الإشعار</label>
+                    <textarea id="notif-message" class="form-control" rows="3" placeholder="اكتب نص الإشعار هنا بالتفصيل للطلاب..." required></textarea>
+                </div>
+                <button type="submit" id="notif-submit-btn" class="btn btn-primary btn-block btn-lg" style="margin-top:8px;">
+                    <i class="fa-solid fa-paper-plane"></i> إرسال الإشعار فورا
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
+    <script src="assets/js/firebase-config.js"></script>
+    <script src="assets/js/admin.js"></script>
+</body>
+</html>
